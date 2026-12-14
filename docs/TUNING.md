@@ -3361,7 +3361,7 @@ This is the first: the twelve, the ten of wave A (never run on this host) and th
 measured at the 3.2.0 candidate, all with **shipped qb 3.3.0** as the qb column — v3.3.0 as released
 on 2026-10-26 (`e18022dd`), the qb a user installs — and the 3.4.0 branch tip beside it, on the macOS
 M4 Pro, unpinned (`results/macbook-m4pro-macos-clang21/`, Huly QB-244 / QB-246 / QB-247, lot 5 of the
-3.4.0 programme QB-1143). The x86 hosts are the Windows machine's session, not this one.
+3.4.0 programme QB-1143). The x86 hosts are another session, not this one.
 
 ### 22.1 The sessions
 
@@ -3645,7 +3645,7 @@ table, the raw-pointer directories), which V4 keeps. What the M4 pays for that s
 that is, this host's command-line Instruments cannot count (the CPU Counters template records no event
 without a GUI configuration), and the fix does not need it: the single-step resolution is what the 3.3.0
 registry had, what the MSVC listing of QB-1114 asked for (`QB_MSVC_FORCEINLINE` stays on it), and it reads
-level here. The MSVC side is the pilot's to re-read on the fixed shape; the g++ side was level on both.
+level here. The MSVC side is to be re-read on the fixed shape; the g++ side was level on both.
 The fix is qb `b67ac7b8` on the branch (`src/qb/core/Actor.cpp`, 54 citations swept with the lines), its
 CHANGELOG entry beside QB-1114's; the final census of the committed shape (`final-census/`, 09:51–09:52 UTC, three copies a side: bank-transaction 1c-spin +12.1 % → −0.7 %, 1c-park +13.2 % → −0.4 % against shipped, both overlapping it; 2c-spin +2.9 → +1.4 %, 2c-park +2.7 → +1.2 %; bitonicsort +1.6 / +1.4 → −0.2 / −0.1 %; a-star and fib level on both). Suites on the fix, macOS: qb standalone 246 / 246 / 0, root release 477 / 476 / 1, sanitize 478 / 477 / 1 (0 reports), sanitize-thread 477 / 476 / 1 (0 reports) — registered / executed / skipped, the one skip the redis unix-socket self-skip of this host.
 
@@ -3730,7 +3730,7 @@ waves were measured at it).
 
 **The floor's sieve field cell at `place=1`, re-measured on 2026-10-28.** The roster decision of that
 day (Huly QB-244: qb's cell `place=0`, the floor's `place=1`, on every host) left this host's four
-field documents of the floor at the old form, and the Mac re-measured them the same day, 23:20–23:23
+field documents of the floor at the old form, and this host re-measured them the same day, 23:20–23:23
 CET (22:20–22:23 UTC), on a quiet host (CPU idle 96 %, 1-minute load 1.1): `tools/run.py --only baseline
 --benchmark savina/sieve --repetitions 9 --warmup 2 --no-pin`, one `--config` at a time, from a tree
 carrying `bfb33489` (the documents' caveat and idiom text is that commit's), the field's toolchain;
@@ -3913,7 +3913,7 @@ medians of thread-ring 2c-spin sit in an inter-quartile range 1.1 % wide on the 
 and 1.6 % on shipped; 2c-park 2.5–2.6 %; ping-pong 2c 1.5–2.5 % — no second mode on either side,
 the widest launches being single slow launches of the host (one 74, one 153 on the tip side, out of
 96). The regime class is a property of the x86 host it was found on, not of qb's loop; nothing on
-the Mac to attribute.
+the M4 to attribute.
 
 ### 23.3 The arena's placement cost (QB-216): gone on the current tree
 
@@ -4568,7 +4568,7 @@ The probe built against `develop` (`git archive ea0760f6`) and against trim 2 (t
 Release `-O3 -DNDEBUG`, one family's flag on both sides through `CMAKE_CXX_FLAGS`: f0 none, f1
 `-falign-functions=32`, f2 `-falign-functions=64`, f3 `-falign-loops=32`, f4 `-falign-functions=16`, f5
 `-falign-loops=64`, f6 `-falign-functions=32 -falign-loops=32` (Apple clang ignores `-falign-jumps`); 14 builds,
-0 warnings, each side's code checked in its binary. `tools/scatter-ab.py --no-pin`, the pilot's cells (`same`
+0 warnings, each side's code checked in its binary. `tools/scatter-ab.py --no-pin`, the chosen cells (`same`
 N = 1, 2, 4, 8; `cross` N = 1, 2, 4), 3 physical copies a side, 8 rounds in the seeded order 7101, 200 000 asks a
 launch; five windows of 2–3 minutes between 08:16:08 and 08:33:40 UTC under the shared bench marker, each opened
 only once no compiler, linker or test process had run for 15 s (load 4.1–8.1 at the starts, the desktop's
@@ -4627,7 +4627,7 @@ first gate run, taken as the desktop's system daemons woke at the end of the b0 
 +10 to +180 % and is kept, discarded, under `dev-bench/gate-run-1-contaminated/`.
 
 **With §29.2: neutral or better on the M4 on both instruments — trim 2 enters**, the second ISA of the rule
-satisfied; the x86 families are to be re-run by the pilot on the commit itself.
+satisfied; the x86 families are to be re-run on the commit itself.
 
 ### 29.4 The N = 1 point of §26.6: the 3.3.0 control's placement, not a commit
 

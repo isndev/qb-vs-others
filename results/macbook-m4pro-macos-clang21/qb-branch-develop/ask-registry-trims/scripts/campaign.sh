@@ -1,5 +1,5 @@
 #!/bin/bash
-# QB-1171 on the M4: ONE placement family, control (develop ea0760f6) against trim 2, the pilot's cells:
+# QB-1171 on the M4: ONE placement family, control (develop ea0760f6) against trim 2, the chosen cells:
 # same N = 1, 2, 4, 8 and cross N = 1, 2, 4, 3 physical copies a side, 8 seeded rounds, 200 000 asks, --no-pin.
 # Usage: campaign.sh <family> [seed]   (run under quiet-run.sh: it holds the shared marker)
 set -u

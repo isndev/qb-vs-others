@@ -18,7 +18,7 @@ warm path of a BOUND entry, instructions executed from entry to ret (the owner's
                             (x21/x22: `sub sp, sp, #0x40` + three stp -> two stp)
   both calls keep their two TLV thunk calls (`blr x8`), unchanged.
 
-x86 (the pilot's callgrind count, g++ 14, Huly QB-1171 2026-10-28): ask_unregister 344 -> 264 Ir at same N = 4,
+x86 (the callgrind count, g++ 14, Huly QB-1171 2026-10-28): ask_unregister 344 -> 264 Ir at same N = 4,
 -20 Ir a release.
 
 instructions-retired-usr-bin-time.txt: `/usr/bin/time -l` over whole probe processes (same N = 1 and 4, 50 000

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""QB-1171 placement census on the M4, read the way the pilot's x86 census was (Huly QB-1171, 2026-10-28 13:20):
+"""QB-1171 placement census on the M4, read the way the x86 census was (Huly QB-1171, 2026-10-28 13:20):
 per cell, every family's ratio trim2/develop with its bootstrap CI, the median of the families' ratios and ONE reading:
   ROBUST+ / ROBUST-  every family on the same side of 1 and at least one CI excluding 1 (+ = faster, - = slower)
   PLACEMENT          CIs excluding 1 on BOTH sides
