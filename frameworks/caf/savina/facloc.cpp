@@ -226,7 +226,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "a quadrant spawned from a worker is enqueued on THAT worker and stolen from there, so with "
         "cores=2 the quadtree is spread over the workers dynamically; qb's cell keeps each of the "
-        "root's subtrees on one core because qb has no cross-core spawn -- see "
+        "root's subtrees on one core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/facloc.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_facloc_caf::body);

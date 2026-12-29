@@ -181,7 +181,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "children bind to the same thread_pool as their parent and the pool places them, so with "
         "cores=2 the tree is balanced by the dispatcher; qb's cell keeps each sub-tree on its "
-        "seed's core because qb has no cross-core spawn -- see benchmarks/savina/fib.md");
+        "seed's core because the qb adapter uses addRefActor -- see benchmarks/savina/fib.md");
     spec.caveats.emplace_back(
         "SObjectizer's multi-threaded environment runs the FINAL deregistration of every coop "
         "(unbinding the agent from the dispatcher, releasing the coop and its agent) on a "

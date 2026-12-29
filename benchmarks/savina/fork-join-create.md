@@ -51,14 +51,14 @@ verification). This is the deviation `fork-join.md` records for benchmark 5, for
 
 Savina's creator is the JVM's **main thread**, outside the actor system: it calls `actorOf` and
 sends the message `N` times, and the pool runs the actors. Here creation has to happen inside the
-measured system, from actors — the harness times a running actor system, and a framework whose
-only creation primitive is callable from an actor (qb's `addRefActor`) has no main-thread
-equivalent once the engine is running. So the creators are actors, and there is **one per core of
+measured system, from actors. The benchmark times a running actor system. In qb,
+`Main::addActor` is available before startup and the adapter calls `addRefActor` from
+a running actor. So the creators are actors, and there is **one per core of
 the cell**: creator `s` forks the actors whose index `i` satisfies `i % cores == s`. With
 `cores=1` that is one creator forking all 40 000 — Savina's shape exactly; with `cores=2` two
 creators fork 20 000 each, in parallel, in every framework. One creator at `cores=2` was the
-alternative, and it would have measured a framework's placement rather than its creation: qb
-cannot create on a core other than the creator's, so its second core would have done nothing,
+alternative. It would have measured placement as well as creation. With `addRefActor`
+a single creator would have left the second core idle in the qb adapter,
 while the pools would have spread the actors' one message and kept the spawns serial.
 
 ### Deviation from Savina's end condition, and why
@@ -72,7 +72,7 @@ benchmark's name promises, and it costs every framework the same one message per
 
 | framework | `cores=1` | `cores=2` |
 |---|---|---|
-| qb | the driver and the one creator on VirtualCore 0; a fork is `addRefActor<ForkActor>(id(), i, work)` — same-core, synchronous `onInit`, id from the core's pool — then `push<Job>` to the new id; the actor answers with one `push<Done>` and `kill()`s itself | creator 0 on VirtualCore 0 (with the driver), creator 1 on VirtualCore 1; **a forked actor always lives on its creator's core** (qb has no cross-core dynamic spawn), so each core forks and runs exactly 20 000 actors and nothing balances them |
+| qb | the driver and the one creator on VirtualCore 0; a fork is `addRefActor<ForkActor>(id(), i, work)` — same-core, synchronous `onInit`, id from the core's pool — then `push<Job>` to the new id; the actor answers with one `push<Done>` and `kill()`s itself | creator 0 on VirtualCore 0 (with the driver), creator 1 on VirtualCore 1; **a forked actor always lives on its creator's core** (this adapter uses `addRefActor`, even on qb 3.4 with `spawn_on`), so each core forks and runs exactly 20 000 actors and nothing balances them |
 | CAF | `max-threads=1` | `=2`, both pinned; the creators and every forked actor are placed by the work-stealing pool. A forked actor is a stateless `event_based_actor` (no state object) spawned with CAF's default options. `caf::lazy_init` — CAF's own option for an actor messaged right after its spawn, not scheduled until its first message arrives (`spawn_options.hpp`) — was tried as the possibly faster idiom (FAIRNESS.md §1.1) and showed no gain in an interleaved check at either core count, so the default runs |
 | SObjectizer | `one_thread` dispatcher | `thread_pool` with 2 pinned work threads and `fifo_t::individual`; each forked actor is **its own child coop** of its creator and deregisters it after its one message — the same lifecycle `fib.md` measures. One coop holding a creator's whole share would register it in one transaction, but no agent in it could end after its message without ending all the others, so it is not this benchmark's actor |
 | floor | one thread; a forked actor is a heap node in the thread's slot table | two pinned threads; creator `s` on thread `s`, its actors in that thread's table — the same static placement qb has, so the floor bounds the placing frameworks and not the pools |
@@ -135,6 +135,6 @@ threads share the set's two CPUs. That is a
 hypothesis for the quiet host, not a measured attribution. The cell's caveats say so.
 
 For qb, a creator's whole share is alive at once — its actors run only once the forking loop has
-returned — so 40 000 live actors sit on one core at `cores=1`. qb's actor id is a 16-bit slot per
-VirtualCore (65 534 live actors): the default fits, and a share above the cap fails the cell —
-`qvo::fail()`, exit 1 and a document naming the limit — rather than reporting a checksum.
+returned — so 40 000 live actors sit on one core at `cores=1`. That fits even qb 3.2.1's
+16-bit slot pool (65 534 actors per core). Since 3.3.0, qb uses wider slots.
+An invalid child handle fails the cell via `qvo::fail()` with exit 1.

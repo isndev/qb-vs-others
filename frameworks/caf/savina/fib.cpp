@@ -164,7 +164,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "a child spawned from a worker is enqueued on THAT worker and stolen from there, so with "
         "cores=2 the tree is balanced dynamically; qb's cell keeps each sub-tree on its seed's "
-        "core because qb has no cross-core spawn -- see benchmarks/savina/fib.md");
+        "core because the qb adapter uses addRefActor -- see benchmarks/savina/fib.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_fib_caf::body);
 }

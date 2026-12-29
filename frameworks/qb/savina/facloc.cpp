@@ -4,7 +4,7 @@
 //                child ON THE SAME VirtualCore, `onInit` run synchronously, the id pushable before
 //                the call returns; "Every event payload must be trivially relocatable ... smart
 //                pointers are fine") and `kill()`; the uct adapter beside this file for the
-//                planter, qb's way to create an actor on another core.
+//                planter, this adapter's way to create an actor on another core.
 // @idiom-note    A quadrant is an actor holding the spec's kernel; a split creates its four
 //                children with `addRefActor`, each constructed from its seed (its region, its
 //                corner ancestors' facilities, its share of the customers) and sent nothing else to
@@ -88,7 +88,7 @@ class QuadrantActor final : public qb::Actor {
             const auto child = addRefActor<QuadrantActor>(std::cref(_field), id(), std::move(seeds[k]));
             if (!child.valid())
                 qvo::fail("savina/facloc qb: addRefActor returned an invalid handle -- the "
-                          "VirtualCore's 16-bit actor id pool is exhausted");
+                          "VirtualCore's actor slots may be exhausted");
             _children[k] = child.id();
         }
     }
@@ -141,8 +141,8 @@ public:
     }
 };
 
-// One per core but the root's, created before the window: the only way a qb actor creates an
-// actor on another VirtualCore is to ask an actor that lives there.
+// Before timing starts, create one planter on each core except the root's.
+// The root asks that planter to create actors on its VirtualCore.
 class PlanterActor final : public qb::Actor {
     const Field &_field;
 
@@ -340,7 +340,7 @@ int main(int argc, char **argv) {
                              "VirtualCore 0, the root's child k on core k % cores through a planter";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: a quadrant lives on its parent's VirtualCore, so with cores=2 "
+        "this adapter uses local addRefActor calls: a quadrant lives on its parent's VirtualCore, so with cores=2 "
         "the root's children 0 and 2 (the left half) and their subtrees run on core 0 with the "
         "producer and the root, children 1 and 3 on core 1, and nothing balances the two; the pools "
         "place every quadrant dynamically -- see benchmarks/savina/facloc.md");

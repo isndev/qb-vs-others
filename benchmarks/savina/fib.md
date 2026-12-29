@@ -43,16 +43,16 @@ every framework can run in every configuration with the delivered qb baseline wi
 on scheduling luck. That 32-bit identity domain is the reason for the common comparison variant,
 not a Savina requirement.
 
-The ActorId64 candidate (Huly QB-970/QB-971) removes the fixed 16-bit ordinary-slot ceiling.
-The comparison retains `n=23` until the canonical `n=25` is validated on the new candidate and
-its comparable performance is measured; do not compare the two different recursion trees as
-an engine speedup. The API/ABI release decision remains separate.
+qb 3.3.0 introduced 64-bit actor IDs (Huly QB-970/QB-971), removing the 16-bit slot limit.
+The comparison retains `n=23` so every run expands the same tree. A run with Savina's
+`n=25` creates a larger tree. Comparing its elapsed time with an `n=23` run cannot
+isolate the effect of an engine change.
 
 ## How `cores` maps to each framework
 
 | framework | `cores=1` | `cores=2` |
 |---|---|---|
-| qb | the root and every node on VirtualCore 0; a spawn is `addRefActor` — same-core, synchronous `onInit`, id from the core's pool | root on VirtualCore 0, seed 0 on core 0, seed 1 on core 1; **a child always lives on its parent's core** (qb has no cross-core dynamic spawn), so core 0 runs `fib(22)` and core 1 `fib(21)` and nothing balances the 62 / 38 split |
+| qb | the root and every node on VirtualCore 0; a spawn is `addRefActor` — same-core, synchronous `onInit`, id from the core's pool | root on VirtualCore 0, seed 0 on core 0, seed 1 on core 1; **a child always lives on its parent's core** (this adapter uses `addRefActor`, even on qb 3.4 with `spawn_on`), so core 0 runs `fib(22)` and core 1 `fib(21)` and nothing balances the 62 / 38 split |
 | CAF | `max-threads=1` | `=2`, both pinned; every child is `self->spawn<>` and the work-stealing pool places it — a runnable child is stolen by the idle thread, which is the case stealing exists for |
 | SObjectizer | `one_thread` dispatcher | `thread_pool` with 2 pinned work threads and `fifo_t::individual`; each node registers one **child coop per child** and deregisters its own when it answers (two siblings cannot share one: an agent ends by deregistering its coop, and the first response would take the other down — measured as SObjectizer error 185) — one coop registration and one deregistration per node is what the SObjectizer lifecycle costs |
 | floor | one thread; a node is a heap slot in the thread's table | two pinned threads; a child is allocated in its parent's thread's table — the same static placement qb has, so the floor bounds the placing frameworks and not the pools |

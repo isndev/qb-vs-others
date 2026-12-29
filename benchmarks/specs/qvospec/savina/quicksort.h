@@ -43,7 +43,7 @@ inline constexpr const char *kId = "savina/quicksort";
 // the first split, and placed by the adapter on the cores the cell allows (seed s on core s % cores,
 // for the frameworks that place); everything below a seed is created by its parent, inside the
 // window, on whatever core the framework's spawn primitive puts it (savina/fib's arrangement, and
-// for the same reason: qb has no cross-core spawn). The root itself, the driver and the input
+// for the same reason: the qb adapter creates locally). The root itself, the driver and the input
 // sequence are built before the window too. The tree below the root is DETERMINED by the input and
 // the pivot rule, so the number of actors -- and of messages -- is fixed by the parameters and
 // computed here by the sequential reference (reference()).

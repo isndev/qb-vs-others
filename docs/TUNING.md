@@ -60,9 +60,9 @@ are all in this repository.
   - [21.6 The fork-join-create regression: cause, fix, and the same-session A/B](#216-the-fork-join-create-regression-cause-fix-and-the-same-session-ab)
   - [21.7 The cigsmok two-core cell: placement, not cost (QB-1010)](#217-the-cigsmok-two-core-cell-placement-not-cost-qb-1010)
   - [21.8 The barber's blocked flush (QB-979): the stall rule, measured](#218-the-barbers-blocked-flush-qb-979-the-stall-rule-measured)
-- [22. The whole suite on macOS — thirty shapes, shipped 3.3.0 and the 3.4.0 branch tip (2026-10-27)](#22-the-whole-suite-on-macos-thirty-shapes-shipped-330-and-the-340-branch-tip-2026-10-27)
+- [22. The whole suite on macOS — thirty shapes, shipped 3.3.0 and the 3.4.0 branch tip (2026-10-27)](#22-the-whole-suite-on-macos--thirty-shapes-shipped-330-and-the-340-branch-tip-2026-10-27)
   - [22.1 The sessions](#221-the-sessions)
-  - [22.2 The field, shape by shape — twenty-two shapes new to this host](#222-the-field-shape-by-shape-twenty-two-shapes-new-to-this-host)
+  - [22.2 The field, shape by shape — twenty-two shapes new to this host](#222-the-field-shape-by-shape--twenty-two-shapes-new-to-this-host)
   - [22.3 The 3.4.0 branch tip against shipped 3.3.0](#223-the-340-branch-tip-against-shipped-330)
   - [22.4 The forms the adapters declared, measured on macOS](#224-the-forms-the-adapters-declared-measured-on-macos)
   - [22.5 The first profile of each new shape](#225-the-first-profile-of-each-new-shape)
@@ -335,9 +335,9 @@ Two defects, and their weight differs by platform:
    measured 48–2849 per 300k messages, **50–95 % of all wait time**. Sub-millisecond `setLatency`
    values are meaningless on Windows for the same reason.
 
-Both fixes are engine changes, not adapter changes, and the published tables stay at the shipped
-3.1.0 until they land — the last row is the branch that carries them (§7, "with the branch"),
-measured through the unmodified adapter, and it is what the next qb release will ship. The methodology point stands on its own: **the benchmark found the
+Both fixes shipped in the qb 3.2.0 engine. The original tables used shipped 3.1.0.
+The last row measures the branch carrying both fixes (§7, "with the branch")
+through the unmodified adapter. **The benchmark found the
 defect, but only instrumenting the framework found the cause** — no sweep of the adapter's knob
 (§2) could have, because the knob was not where the cost was.
 
@@ -1210,7 +1210,7 @@ The dense router of axis I grew its `key_table` with `reserve(max(idx + 1, size(
 each insert: one element past the previous doubling, so every subscription of a NEW id copied
 the whole table — O(n) per `registerEvent`, O(n²) per core, one table per event type, five
 default subscriptions per actor. Invisible to every static-topology test and benchmark, whose
-tables reach their size once and stay there. Unreleased: 3.1.0 has no dense table.
+tables reach their size once and stay there. This defect affected a pre-3.2.0 snapshot. Version 3.1.0 had no dense table.
 
 That is the whole argument for writing the other eighteen shapes. §7 and §9 measured the
 dispatch path forty ways and could not have seen this, because nothing they run creates an
@@ -1254,9 +1254,9 @@ resolver on the core asking each to forget an id it mostly never held, `removeAc
 inclusive. The five default events are five `dense::key_table`s of 65 536 × 32 B — 10 MiB per
 core whose key set is exactly "the live actors", which `ActorMap` already is. Routing them
 through the registry, and making `unregisterEvents` visit only the resolvers an actor is in, is
-Huly QB-174: ~28 % of what remains, against a floor that is 3.5× away. The actor object's slab,
-the 16-bit slot ceiling that keeps fib at n=23 (n=24 needs 92 735 live on one core) and the
-absence of a cross-core spawn are QB-175, a 4.0 conversation.
+Huly QB-174: ~28 % of what remains, against a floor that is 3.5× away. QB-175 covered the
+actor slab, the old 16-bit limit (`n=24` needs 92 735 live actors on one core) and cross-core
+creation. qb 3.3 widened actor IDs and qb 3.4 added `spawn_on`. The comparison keeps `n=23`.
 
 ### 11.4 Chameneos: nothing moved, and that is the finding
 
@@ -2274,9 +2274,9 @@ remain between the raw ring and qb's hop — the receive and dispatch of the eve
 stall the producer pays after its publish, and the shape of the idle pass between two polls
 (16.2: the shapes that never reach the low regime are the ones with work around the clock read). A tight idle loop — `has_data()`, the clock, the signal and stop checks, and
 nothing else, entered when a pass had no activity, no tick and no io work — was prototyped
-against the fix on the probe and split: `send` −5 %, `push` +6 %. It is not shipped; it is
-QB-181's next measurement, against this section's figures as the base and with the eight
-shapes as the judge, and the ring's cross-core hop is still its most sensitive cell.
+against the fix on the probe and split: `send` −5 %, `push` +6 %. These are prototype results.
+The proposed QB-181 comparison used this section's figures as the baseline and all eight
+shapes as the test. The ring's cross-core hop was its most sensitive cell.
 
 ## 17. The request/reply machinery, and the loop under a timer
 
@@ -2330,7 +2330,7 @@ one-chunk `ask_stream` with a timeout 860 / 973. No Savina cell had shown it: `b
 asks with `duration::zero()`; the `dev/bench` ask cell (~700 ns per ask, bimodal on MSVC) had
 been showing it all along and was read as "instrumentation".
 
-Two libev defaults, both in qev now (qev `CHANGELOG.md` `[Unreleased]`, Huly QB-187), measured
+Two libev defaults, both shipped in qev 5.1.0 (qev `CHANGELOG.md`, Huly QB-187), measured
 with `qev/bench/bench-pass.c` — N `ev_run(EVRUN_NOWAIT)` over a loop whose watchers never fire,
 what a core with one watcher pays on EVERY pass:
 
@@ -3359,7 +3359,7 @@ roster at thirty shapes on 2026-10-13 — source, pages, four adapters each, con
 measurement anywhere (ROADMAP: "source coverage is not a claim of validated or published coverage").
 This is the first: the twelve, the ten of wave A (never run on this host) and the eight this host had
 measured at the 3.2.0 candidate, all with **shipped qb 3.3.0** as the qb column — v3.3.0 as released
-on 2026-10-26 (`e18022dd`), the qb a user installs — and the 3.4.0 branch tip beside it, on the macOS
+on 2026-10-26 (`e18022dd`), the release at the time of this run — and the 3.4.0 branch tip beside it, on the macOS
 M4 Pro, unpinned (`results/macbook-m4pro-macos-clang21/`, Huly QB-244 / QB-246 / QB-247, lot 5 of the
 3.4.0 programme QB-1143). The x86 hosts are the Windows machine's session, not this one.
 

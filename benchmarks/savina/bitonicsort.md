@@ -46,9 +46,9 @@ one nor two cores, and 2 048 does not fit one; **1 024 is the largest network ev
 can hold at `cores=1`** without changing the delivered qb baseline. The cap is recorded as qb's
 constraint, not as a limitation of Savina's algorithm.
 
-The ActorId64 candidate (Huly QB-970/QB-971) separates incarnation and slot and removes that
-fixed 16-bit ordinary-slot ceiling. The table retains the common 1 024-node input until the
-canonical 4 096 case and its costs have been validated on the new candidate on both architectures.
+Since qb 3.3.0, 64-bit actor IDs separate incarnation and slot (Huly QB-970/QB-971).
+The adapter retains the 65 534-actor check to keep the common 1 024-node comparison
+compatible with the 3.2.1 baseline. The canonical 4 096-node case is a different workload.
 A capacity change does not make different-sized sorting networks a comparable timing pair.
 
 ### The other deviations

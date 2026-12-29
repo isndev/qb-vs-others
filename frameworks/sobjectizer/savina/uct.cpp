@@ -272,7 +272,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "nodes bind to the same thread_pool as their parent and the pool places them, so with "
         "cores=2 the tree is balanced by the dispatcher as it grows; qb's cell keeps each of the "
-        "root's subtrees on one core because qb has no cross-core spawn -- see "
+        "root's subtrees on one core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/uct.md");
     spec.caveats.emplace_back(
         "SObjectizer's multi-threaded environment runs the FINAL deregistration of every coop on a "

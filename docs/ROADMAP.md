@@ -79,17 +79,17 @@ The README's source and result inventories distinguish implemented shapes from m
 - `docs/FEATURES.md` — the non-performance comparison, every claim cited `path:line` into the
   three source trees, with the eight things qb should be honest about at the end.
 
-## Not done
+## Release history
 
-### The qb branch — the 3.2.0 pipeline, in order
+### The qb 3.2.0 measurements
 
-Everything performance-side is aimed at qb **3.2.0** (a minor: the 2c-park collapse is a
-user-reachable defect, and the branch changes no observable behaviour). **Merged on qb
-`develop` since 2026-09-06** — axes A–N, QB-43, the ask/coroutine work, QB-171..178 — and
-**measured as one grid on 2026-09-07**: `develop` `43f62afe` (29 commits over v3.1.0) on all
-eight shapes against shipped 3.1.0 in one quiet session per host
-(`results/<host>/qb-branch-develop/`, README.md's candidate grids, `docs/TUNING.md` §13). What
-is left of the pipeline is the train itself.
+The performance work for qb **3.2.0** addressed the user-visible slowdown with two parked
+cores. The first combined run covered the changes merged by 2026-09-06
+(axes A–N, QB-43, the ask/coroutine work and QB-171..178).
+On 2026-09-07 we measured `43f62afe` (29 commits over v3.1.0) on all
+eight shapes against shipped 3.1.0 in one quiet session per host.
+See `results/<host>/qb-branch-develop/`, the candidate grids in README.md
+and `docs/TUNING.md` §13 for the results and later runs.
 
 1. **Record and re-read** — done at each step: `docs/TUNING.md` §7 and §9 carry every axis with
    its A/B, the shipped control of the same session beside every candidate grid, and the burst
@@ -106,8 +106,8 @@ is left of the pipeline is the train itself.
 3. **macOS + Linux** — before the merge, on the maintainer's macOS: the full suite (`release`,
    `sanitize`, `sanitize-thread`) and qb's own `dev/bench` gate against
    `baseline/macos-arm64.json`, which is the instrument for the axis-K fence on arm64; on the
-   self-hosted `qb-vm-linux-arm64` runner: this repository's matrix, native, which is also the
-   first non-hypervisor park floor. **macOS ran on 2026-09-05** (`results/macbook-m4pro-macos-clang21/`,
+   self-hosted `qb-vm-linux-arm64` runner the matrix ran on native arm64 under UTM.
+   The guest's park timings include the hypervisor. **macOS ran on 2026-09-05** (`results/macbook-m4pro-macos-clang21/`,
    TUNING §9.13): every superproject preset at its floor, `dev/bench` PASS with the one gated
    engine metric +94.9 %, the grids and censuses in the candidate's favour, one residual
    (ping-pong 2c-park, +12 % across three instruments, distributions overlapping), the axis-K fence
@@ -115,12 +115,12 @@ is left of the pipeline is the train itself.
    (`174e515a`, all eight shapes, the whole field and two censuses per host, TUNING §13.9): macOS
    again, and the `qb-vm-linux-arm64` machine — which is a native-arm64 Linux, and a GUEST: its park
    floor (20.8 µs) is its hypervisor's. Bare-metal Linux is the run that does not exist yet.
-4. **Merge as 3.2.0, in lockstep** — qb + qbm-\* + qb-examples on one train, qev **5.1.0** with
-   it (axis E needs `ev_active_count()`, which lives in the 22 shared files the identity guard
-   checks). **The merge to `develop` is done** (2026-09-06, the citation sweep in the same
-   commits as the pointer bumps); the train (QB-45, `release-gate.sh` in the development tree) is not,
-   and the 3.2.0 grid above is the figure it ships with.
-5. **The residuals of §13.3, on `develop` before the train** — residual 1 (the per-pass cost of a
+4. **Release** — qev **5.1.0** shipped on 2026-09-20, followed by qb **3.2.0**,
+   the modules and qb-examples. Axis E uses `ev_active_count()` in the set of 22
+   shared files checked for identity. The merge on 2026-09-06 included the citation
+   updates alongside the pointer changes. The grids above record the candidate
+   measurements for that release (QB-45).
+5. **The residuals of §13.3 before the release** — residual 1 (the per-pass cost of a
    core with one event in flight) took its first cut on 2026-09-07: `perf/loop-clock-on-demand`
    (Huly QB-180, §14 — the tick phase's `LoopEvent` read the wall clock on every pass of a
    callback-free core; ping-pong 1c **65.8 → 28.3 ns** on g++, **80.7 → 41.6** on MSVC, the
@@ -164,7 +164,7 @@ is left of the pipeline is the train itself.
    9.6; and 9.2, the 32-byte bucket, as a measured 4.0 experiment on top of the segmented pipe.
    §9.12 (the MSVC dispatch gap) closed with item 2: warm, MSVC dispatches at 6.6–10.4 ns against
    g++'s 5.9–9.3 from 2 k to 4 M, so the clang-cl A/B has no premise left.
-
+## Not done
 
 ### Savina B/C: measured on macOS, the x86 campaign and the arm64 guest pending
 
@@ -203,7 +203,7 @@ frameworks and every host; Savina's **canonical `nodes=200000`** is a separate d
 omission of sibling notifications and radixsort's 16-bit generator remain documented deviations
 applied consistently across the field.
 
-What the x86 campaign owes: shipped qb 3.3.0 and the branch tip in one session per host, all four
+To match macOS, compare qb 3.3.0 and `3a771d3b` in one session per host, all four
 frameworks, one and two cores, spin and park, the launch censuses, the supported sieve placement
 sweep (the floor's cell is decided there) and APSP's qb push/send forms; `perf` on WSL2 and ETW on
 Windows for the first profile of each shape. The arm64 guest owes the same session, plus wave A and

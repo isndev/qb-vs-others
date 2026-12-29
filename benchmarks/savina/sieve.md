@@ -37,8 +37,8 @@ it.
 
 Savina's filter creates its successor itself (`context.system.actorOf`). In a pool that places
 every actor, where the successor runs is the scheduler's decision; in a framework whose actors are
-placed — qb, and the floor that bounds it — it is the creator's, and qb's creation primitive,
-`addRefActor`, creates **on the creator's core**: qb has no cross-core spawn. So the reference's
+placed — qb, and the floor that bounds it — it is the creator's. The adapter uses
+`addRefActor`, which creates **on the creator's core**. So the reference's
 shape, followed in qb, puts every filter on the first filter's core, and the second core runs only
 the producer. That is `place=0`, the cell's default. `place=1` is what a qb program that wants the
 chain spread does: filter `f` lives on core `(f + 1) % cores`, created by a `Spawner` actor that

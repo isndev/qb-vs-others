@@ -5,10 +5,10 @@
 //                and the handle's `id()` is valid before the call returns) and `kill()`.
 // @idiom-note    A FibActor asked for n > 2 creates two children with `addRefActor<FibActor>(id())`,
 //                pushes fib(n-1) / fib(n-2) to them, and dies with `kill()` right after pushing
-//                its own response. qb has NO cross-core spawn primitive, so a whole sub-tree
-//                lives on its seed's core: `cores=2` is two independent trees on two cores, not
-//                one tree balanced across them. A child id that comes back invalid is the
-//                per-core 16-bit slot pool being exhausted -- reported as a hard failure, never
+//                its own response. The adapter uses addRefActor, so each subtree stays on
+//                its seed's core. With cores=2 the two independent subtrees cannot rebalance.
+//                An invalid child id can indicate exhausted actor slots.
+//                The adapter reports it as a hard failure, never
 //                folded into a checksum that could happen to match.
 
 #include <qvospec/savina/fib.h>
@@ -65,11 +65,11 @@ class FibActor final : public qb::Actor {
     qb::ActorId spawn_child() {
         const auto child = addRefActor<FibActor>(id(), false);
         if (!child.valid()) {
-            // The per-VirtualCore ServiceIdPool is 16-bit: 65 534 live actors. Exhausting it
+            // qb 3.2.1 supported 65 534 live actors per core. Exhausting the slot pool
             // is a qb limit this benchmark exists to expose, and a limit is a FAILED cell, not
             // a checksum that happens to still add up: qvo::fail(), exit 1 and a failure document.
             qvo::fail("savina/fib qb: addRefActor returned an invalid handle -- the "
-                      "VirtualCore's 16-bit actor id pool is exhausted (n too large for one "
+                      "VirtualCore's actor slots may be exhausted (n too large for one "
                       "core; see benchmarks/savina/fib.md)");
         }
         return child.id();
@@ -186,13 +186,13 @@ int main(int argc, char **argv) {
                              "on VirtualCore s % cores";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: a child is created on its parent's VirtualCore, so with "
+        "this adapter uses local addRefActor calls: a child is created on its parent's VirtualCore, so with "
         "cores=2 the tree is two independent sub-trees (fib(n-1) on core 0, fib(n-2) on core 1) "
         "that never balance -- core 0 does ~62% of the work and the window closes when it does");
     spec.caveats.emplace_back(
-        "qb's actor id is a 16-bit slot per VirtualCore (65 534 live actors); the tree is "
-        "expanded breadth-first by the FIFO mailbox, so n=23 keeps 57 313 alive on one core at "
-        "the cores=1 peak and n=24 (92 735) would not fit -- the reason the parameter deviates "
+        "qb 3.2.1 supported 65 534 live actors per VirtualCore. The FIFO mailbox expands the "
+        "tree breadth-first, so n=23 fits with 57 313 actors on one core. The n=24 tree "
+        "(92 735) exceeded that older limit -- the reason the parameter deviates "
         "from Savina's 25");
 
     return qvo::run(argc, argv, std::move(spec), savina_fib_qb::body);

@@ -7,7 +7,7 @@
 //                whose creation path this is.
 // @idiom-note    Both placements of the spec's `place` axis. place=0 is the reference's: a filter
 //                that needs a successor creates it with `addRefActor` and pushes to it at once, so
-//                every filter lives on the first filter's core. qb has no cross-core spawn, so
+//                every filter lives on the first filter's core. For distributed placement,
 //                place=1 asks a per-core Spawner actor (created before start) for filter f on core
 //                (f + 1) % cores: the filter sends Spawn, holds the candidates and the Exit it
 //                would pass on until the Spawned answer names the new filter, then pushes them in
@@ -259,7 +259,7 @@ int main(int argc, char **argv) {
                              "id arrives; every candidate pushed (ordered)";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: with place=0 -- the reference's, a filter creating its own "
+        "this adapter uses local addRefActor calls: with place=0 -- the reference's, a filter creating its own "
         "successor -- every filter lives on the first filter's core (core 1 at cores=2, the "
         "producer on core 0); place=1 spreads them through a Spawner per core and an extra round "
         "trip per creation. The run's `place` is in its params -- see benchmarks/savina/sieve.md");

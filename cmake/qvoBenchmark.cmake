@@ -13,8 +13,8 @@
 # hand-written label is one rename away from attributing a measurement to the wrong framework.
 #
 # The `benchmark` string that reaches the result JSON comes from `QVO_BENCHMARK_ID`, a compile
-# definition set here. An implementation that hard-codes a different one fails the consistency
-# check in tools/check-results.py.
+# definition set here. tools/run.py compares the identity in each result with the one the
+# executable returned for --describe.
 #
 
 set(QVO_ALL_BENCHMARK_TARGETS "" CACHE INTERNAL "" FORCE)
@@ -91,8 +91,8 @@ endfunction()
 
 # Declares every `<suite>/*.cpp` under the calling framework directory. A benchmark added to the
 # tree is in scope on the same commit, with no list to remember -- and a benchmark that vanishes
-# is caught by tools/check-results.py, which cross-checks the built roster against the spec set in
-# BOTH directions.
+# is caught by tools/check-roster.py, which checks the adapter sources against the specs in
+# both directions and can also check result documents with --results.
 function(qvo_add_all_benchmarks)
     cmake_parse_arguments(A "" "FRAMEWORK" "SUITES;LIBS;DEFINES" ${ARGN})
     foreach(_suite IN LISTS A_SUITES)

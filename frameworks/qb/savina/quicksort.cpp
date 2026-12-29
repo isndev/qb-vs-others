@@ -13,8 +13,8 @@
 //                and the first split hands each seed ~4 MB. An actor of `threshold` or more values
 //                creates its children with `addRefActor` (the root's two are the seeds, created
 //                before the window: seed s on VirtualCore s % cores), so with cores=2 each half of
-//                the input is sorted on its own core and never rebalanced -- qb has no cross-core
-//                spawn.
+//                the input is sorted on its own core and never rebalanced. This adapter uses
+//                local creation throughout, including when built with qb 3.4 or later.
 
 #include <qvospec/savina/quicksort.h>
 
@@ -74,7 +74,7 @@ class SortActor final : public qb::Actor {
         const auto handle = addRefActor<SortActor>(_field, id(), position, false);
         if (!handle.valid())
             qvo::fail("savina/quicksort qb: addRefActor returned an invalid handle -- the "
-                      "VirtualCore's 16-bit actor id pool is exhausted");
+                      "VirtualCore's actor slots may be exhausted");
         return handle.id();
     }
 
@@ -203,7 +203,7 @@ int main(int argc, char **argv) {
                              "seeds created before the window on VirtualCore s % cores";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: a child is created on its parent's VirtualCore, so with "
+        "this adapter uses local addRefActor calls: a child is created on its parent's VirtualCore, so with "
         "cores=2 each half of the first split is sorted on its seed's core and never rebalanced -- "
         "the window closes when the larger half and the root's last join are done");
     spec.caveats.emplace_back(

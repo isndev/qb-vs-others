@@ -188,14 +188,14 @@ qvo::Answer body(const qvo::Params &p, qvo::Watch &watch) {
     const Shape s    = shape(p);
     const bool  spin = p.get("wait") != 0;
 
-    // A VirtualCore's actors are numbered by a 16-bit ServiceId (qb/src/qb/core/ActorId.h): a
-    // core cannot hold 65 535 of them. A grid that would put more on one core has no qb cell.
+    // Keep the original comparison limit, including two extra slots per core.
+    // The adapter enforces this budget even with the wider slots in qb 3.3.0 and later.
     std::vector<std::uint32_t> per_core(s.cores, 0);
     for (std::uint32_t c = 0; c < s.cells; ++c) ++per_core[core_of(s, c)];
     for (std::uint32_t k = 0; k < s.cores; ++k)
         if (per_core[k] + 2 > 65000)
-            qvo::fail("savina/sor: qb cannot place " + std::to_string(per_core[k])
-                      + " cell actors on one VirtualCore -- its actor ids are 16-bit");
+            qvo::fail("savina/sor: " + std::to_string(per_core[k])
+                      + " cell actors plus two exceed the adapter limit of 65000 per VirtualCore");
 
     const std::vector<std::int64_t> start = initial(s);
     Owner                           runner(s, true);

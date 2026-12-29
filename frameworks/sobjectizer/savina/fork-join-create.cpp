@@ -211,7 +211,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "forked agents bind to the same thread_pool as their creator and the pool places them, "
         "so with cores=2 the forked actors are balanced by the dispatcher; qb's cell keeps each "
-        "creator's actors on its core because qb has no cross-core spawn -- see "
+        "creator's actors on its core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/fork-join-create.md");
     spec.caveats.emplace_back(
         "SObjectizer's multi-threaded environment runs the FINAL deregistration of every coop "

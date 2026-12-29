@@ -267,11 +267,11 @@ qb::ActorId add(qb::Main &engine, qb::CoreId core, const Net &net, std::uint32_t
     const qb::ActorId id = engine.addActor<A>(core, std::cref(net), index);
     if (!id.is_valid())
         qvo::fail("savina/bitonicsort qb: addActor returned an invalid id -- the VirtualCore's "
-                  "16-bit actor id pool is exhausted");
+                  "actor slots may be exhausted");
     return id;
 }
 
-// qb's actor id is a 16-bit slot per VirtualCore: 65 534 actors, the services' slots aside.
+// Preserve the qb 3.2.1 comparison limit. qb has wider slots since 3.3.0.
 inline constexpr std::size_t kActorsPerCore = 65534;
 
 qvo::Answer body(const qvo::Params &p, qvo::Watch &watch) {
@@ -289,8 +289,8 @@ qvo::Answer body(const qvo::Params &p, qvo::Watch &watch) {
             if (per_core[c] > kActorsPerCore)
                 qvo::not_applicable(
                     "the network of n=" + std::to_string(net_t.n) + " places " + std::to_string(per_core[c])
-                    + " actors on VirtualCore " + std::to_string(c) + "; qb's actor id is a 16-bit slot "
-                    "per VirtualCore (65 534 actors) -- see benchmarks/savina/bitonicsort.md");
+                    + " actors on VirtualCore " + std::to_string(c) + ", above this adapter's "
+                    "qb 3.2.1 limit (65 534 actors) -- see benchmarks/savina/bitonicsort.md");
     }
 
     const Values       in = input(p);
@@ -361,7 +361,7 @@ int main(int argc, char **argv) {
         "the same budget and their schedulers place every actor -- see "
         "benchmarks/savina/bitonicsort.md");
     spec.caveats.emplace_back(
-        "qb's actor id is a 16-bit slot per VirtualCore (65 534 actors): the reference network is "
+        "the adapter keeps the qb 3.2.1 limit of 65 534 actors per core. The reference network is "
         "44 772 actors at n=1024, 104 720 at 2048 and 241 984 at Savina's 4096, which neither one "
         "core nor two can hold -- the reason the parameter deviates from Savina's 4096; a cell whose "
         "network does not fit is declared not applicable");

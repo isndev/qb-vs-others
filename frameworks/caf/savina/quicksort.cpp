@@ -207,7 +207,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "a child spawned from a worker is enqueued on THAT worker and stolen from there, so with "
         "cores=2 the tree is balanced dynamically; qb's cell keeps each half of the first split on "
-        "its seed's core because qb has no cross-core spawn -- see benchmarks/savina/quicksort.md");
+        "its seed's core because the qb adapter uses addRefActor -- see benchmarks/savina/quicksort.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_quicksort_caf::body);
 }

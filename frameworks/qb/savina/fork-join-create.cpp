@@ -6,10 +6,10 @@
 //                `kill()`; the fib adapter beside this file, whose child lifecycle this is.
 // @idiom-note    A creator forks its share in one loop: `addRefActor<ForkActor>(id(), i, work)`
 //                then `push<Job>` to the new id, the handle discarded. A forked actor answers its
-//                creator with one `push<Done>` and `kill()`s itself in the same handler. qb has
-//                NO cross-core spawn primitive, so the spec's one-creator-per-core structure is
+//                creator with one `push<Done>` and `kill()`s itself in the same handler. Since
+//                addRefActor creates locally, the spec's one-creator-per-core structure is
 //                what spreads the actors: creator s on VirtualCore s % cores, its actors on its
-//                core. An invalid child id is the per-core 16-bit slot pool exhausted -- a hard
+//                core. An invalid child id can indicate exhausted per-core slots -- a hard
 //                failure, never folded into a checksum that could happen to match.
 
 #include <qvospec/savina/fork-join-create.h>
@@ -111,13 +111,13 @@ public:
         for (std::uint64_t i = _first; i < _actors; i += _stride) {
             const auto child = addRefActor<ForkActor>(id(), i, _work);
             if (!child.valid()) {
-                // The per-VirtualCore ServiceIdPool is 16-bit: 65 534 live actors. A creator's
+                // qb 3.2.1 supported 65 534 live actors per VirtualCore. A creator's
                 // whole share is alive at once (its actors run only once this handler returns),
                 // so exhausting it is a qb limit this benchmark exposes, and a limit is a FAILED
                 // cell, not a checksum that happens to still add up: qvo::fail(), exit 1 and a
                 // failure document.
                 qvo::fail("savina/fork-join-create qb: addRefActor returned an invalid handle "
-                          "-- the VirtualCore's 16-bit actor id pool is exhausted (actors too "
+                          "-- the VirtualCore's actor slots may be exhausted (actors too "
                           "large for one core; see benchmarks/savina/fork-join-create.md)");
             }
             push<Job>(child.id(), i);
@@ -212,12 +212,12 @@ int main(int argc, char **argv) {
                              "push<Done> and kills itself";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: a forked actor lives on its creator's VirtualCore, so with "
+        "this adapter uses local addRefActor calls: a forked actor lives on its creator's VirtualCore, so with "
         "cores=2 each core forks and runs exactly its own half and nothing balances the two");
     spec.caveats.emplace_back(
         "a creator's whole share is alive at once -- its actors run only once the forking loop "
-        "returns -- and qb's actor id is a 16-bit slot per VirtualCore (65 534 live actors): "
-        "actors=40 000 fits on one core, a share above ~65 500 would abort the cell");
+        "returns. The default 40 000 actors fit even the 65 534 slots per core of qb 3.2.1. "
+        "Since 3.3.0 qb uses wider slots. An invalid child handle fails the cell");
 
     return qvo::run(argc, argv, std::move(spec), savina_fork_join_create_qb::body);
 }

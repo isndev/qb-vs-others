@@ -7,10 +7,10 @@
 //                lifecycle this is; `getSource()` to answer the node that asked.
 // @idiom-note    A node told to generate creates its `binomial` children with `addRefActor`, then
 //                push<>es each a TryGenerate; a node reports its subtree to its parent with one
-//                push<Report> and `kill()`s itself. qb has NO cross-core spawn primitive, so a
+//                push<Report> and `kill()`s itself. With local addRefActor calls a
 //                subtree lives on its top node's core: the root (on VirtualCore 0) creates its own
 //                children i with i % cores == 0 and asks a PLANTER -- an actor created before the
-//                window, one per other core -- to create the others on its core, which is the qb
+//                window, one per other core -- to create the others on its core, which is this adapter's
 //                way to create on another core (one Plant event per core, not counted: it is not
 //                the protocol's). The subtrees never move: the imbalance stays where it grew.
 
@@ -168,8 +168,8 @@ public:
     }
 };
 
-// One per core but the root's, created before the window: the only way a qb actor creates an
-// actor on another VirtualCore is to ask an actor that lives there.
+// Before timing starts, create one planter on each core except the root's.
+// The root asks that planter to create actors on its VirtualCore.
 class PlanterActor final : public qb::Actor {
     const Field        &_field;
     const std::uint32_t _core;
@@ -335,7 +335,7 @@ int main(int argc, char **argv) {
                              "created there by a per-core planter";
     spec.caveats           = qvoqb::caveats();
     spec.caveats.emplace_back(
-        "qb has no cross-core spawn: a node lives on its parent's VirtualCore, so with cores=2 the "
+        "this adapter uses local addRefActor calls: a node lives on its parent's VirtualCore, so with cores=2 the "
         "root's children i with i % 2 == 0 and their subtrees run on core 0, the others on core 1, "
         "and nothing balances the two -- at the defaults 31 145 nodes against 28 845; the pools "
         "place every node dynamically -- see benchmarks/savina/uct.md");

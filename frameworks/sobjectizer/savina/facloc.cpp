@@ -206,7 +206,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "quadrants bind to the same thread_pool as their parent and the pool places them, so with "
         "cores=2 the quadtree is spread over the work threads dynamically; qb's cell keeps each of "
-        "the root's subtrees on one core because qb has no cross-core spawn -- see "
+        "the root's subtrees on one core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/facloc.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_facloc_sobjectizer::body);

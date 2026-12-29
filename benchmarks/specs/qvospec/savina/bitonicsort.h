@@ -43,10 +43,10 @@ inline constexpr const char *kId = "savina/bitonicsort";
 //
 // `n`     -- the values sorted, a power of two. Savina's N is 4 096; the default HERE is 1 024, a
 //            DEVIATION with a recorded reason (bitonicsort.md): the reference network at N is
-//            244 / 106 / 45 thousand actors at 4 096 / 2 048 / 1 024 (topology() below), and qb's
-//            actor id is a 16-bit slot per VirtualCore -- 65 534 live actors on one core, so 1 024
-//            is the largest network every framework in the field can hold at cores=1, and 4 096
-//            would not fit two cores either. The cap is qb's and is reported as qb's.
+//            241 984 / 104 720 / 44 772 actors at 4 096 / 2 048 / 1 024 (topology() below).
+//            The qb adapter retains the qb 3.2.1 limit of 65 534 actors per VirtualCore.
+//            At that limit 1 024 fits one core and 4 096 exceeds even two. Since 3.3.0,
+//            qb itself uses wider slots.
 // `max`   -- Savina's M: a value is `abs(nextLong()) % max`. Savina's default, 2^60; no deviation.
 //            The generator draws from [0, 65 535], so `max` never binds above it; the first 65 536
 //            draws of the full-period generator are distinct, so the input has no duplicate.

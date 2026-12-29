@@ -51,9 +51,9 @@ three-way split (below, equal to, above the pivot) is built for. `--param max=16
 - **The root's two children are created before the window** — the two SEEDS, one for each half of
   the first split, placed by the adapter (seed `s` on core `s % cores` for the frameworks that
   place). Savina's root creates them in its first handler. Every other actor — 1 935 of 1 939 at the
-  defaults — is created by its parent inside the window. The reason is qb's: qb has no cross-core
-  spawn, so without a pre-placed seed a qb cell could never use a second core (savina/fib's
-  arrangement, for the same reason); every framework gets the same two seeds, and for the pools they
+  defaults — is created by its parent inside the window. The qb adapter uses `addRefActor`,
+  which creates children locally. As in savina/fib, placing the seeds in advance lets the
+  adapter use a second core. Every framework gets the same two seeds, and for the pools they
   are just two actors their scheduler places.
 - **The split is one counting pass and one filling pass.** Savina makes three passes over the
   sequence, each filtering into a new list reserved at the sequence's full length; here one pass

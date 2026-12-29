@@ -35,10 +35,10 @@ inline constexpr const char *kId = "savina/fib";
 //
 // `n`     -- the argument. Savina's own default is 25. The default HERE is 23, a DEVIATION with
 //            a recorded reason (fib.md): a FIFO mailbox expands this tree breadth-first, so at the
-//            peak nearly every node is alive at once, and qb's actor id is a 16-bit slot per
-//            VirtualCore -- 65 534 live actors on one core, of which n=23 needs 57 312 and n=24
-//            would need 92 734. The cap is qb's, is reported as qb's, and the parameter is the
-//            largest Savina-shaped tree every framework in the field can hold on one core.
+//            peak nearly every node is alive at once. Including the root, n=23 needs 57 313
+//            slots and n=24 needs 92 735. The former fits the 65 534 slots per core of
+//            qb 3.2.1. Since 3.3.0 qb uses wider slots, but the common workload still uses
+//            n=23 for comparison across releases.
 // `cores` -- 1: everything on one thread; 2: the seeds on two pinned threads, so the two
 //            sub-trees run in parallel where the framework's spawn keeps a child near its parent
 //            and are balanced where a pool decides.

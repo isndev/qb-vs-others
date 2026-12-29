@@ -3,7 +3,7 @@
 // @idiom-source  the nqueens adapter beside this file (a master that opens the window once every
 //                worker reported ready, worker w on VirtualCore w % cores, broadcast<qb::KillEvent>()
 //                to end the run) and, for the payload, qb's two documented ways to carry bulk data
-//                (.claude/rules/qb-api-constraints.md, Pipe.h): a pointer member -- here a
+//                (qb/core/Event.h and qb/core/Pipe.h) through a pointer member, here a
 //                std::vector moved into the event -- or a Pipe::allocated_push tail.
 // @idiom-note    form=0: a worker computes the term into a fresh buffer and moves it into its Result
 //                event, which carries the buffer's pointer; the event is one bucket wherever it
@@ -212,7 +212,7 @@ int main(int argc, char **argv) {
     spec.observed_at_least = {{qvospec::savina::piprecision::kObservedTerms,
                                qvospec::savina::piprecision::min_terms}};
     spec.idiom_source      = "the nqueens adapter (ready handshake, actor a on VirtualCore a % cores, "
-                             "broadcast<qb::KillEvent>()) + qb-api-constraints.md / Pipe.h: bulk data "
+                             "broadcast<qb::KillEvent>()) + qb/core/Event.h and qb/core/Pipe.h for bulk data "
                              "behind a pointer member (form=0) or in an allocated_push tail (form=1)";
     spec.idiom_note        = "form=0: a std::vector of limbs moved into a one-bucket Result event; "
                              "form=1: the limbs computed into the tail of getPipe(master)."

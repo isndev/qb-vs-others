@@ -189,7 +189,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "a forked actor spawned from a worker is enqueued on THAT worker and stolen from there, so "
         "with cores=2 the forked actors are balanced dynamically; qb's cell keeps each creator's "
-        "actors on its core because qb has no cross-core spawn -- see "
+        "actors on its core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/fork-join-create.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_fork_join_create_caf::body);

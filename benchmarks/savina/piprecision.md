@@ -62,7 +62,7 @@ this one — a cell's absolute time is not comparable with Savina's published fi
 ### The payload: `form`, a declared axis
 
 qb refuses at compile time an event wider than its cross-core mailbox ring
-(`qb::detail::event_fits_ring`, `.claude/rules/qb-api-constraints.md`), and points bulk data to one
+(`qb::detail::event_fits_ring` in `qb/core/Event.h`). The adapter can put bulk data in one
 of two places: behind a pointer member, or in a `Pipe::allocated_push` tail. Both are implemented
 and verified; `form` selects one, and every result document records it.
 

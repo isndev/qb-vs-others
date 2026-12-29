@@ -279,7 +279,7 @@ int main(int argc, char **argv) {
     spec.caveats.emplace_back(
         "a node spawned from a worker is enqueued on THAT worker and stolen from there, so with "
         "cores=2 the tree's subtrees are balanced dynamically as they grow; qb's cell keeps each of "
-        "the root's subtrees on one core because qb has no cross-core spawn -- see "
+        "the root's subtrees on one core because the qb adapter uses addRefActor -- see "
         "benchmarks/savina/uct.md");
 
     return qvo::run(argc, argv, std::move(spec), savina_uct_caf::body);

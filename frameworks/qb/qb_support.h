@@ -1,8 +1,8 @@
 // Shared qb setup for every benchmark in this adapter.
 //
 // It exists so that the two configuration levers -- worker placement and spin/park -- are written
-// ONCE. Twenty-five Savina benchmarks each spelling their own engine setup is twenty-five chances
-// for one of them to quietly get a different deal from the others.
+// ONCE. Giving every Savina benchmark its own setup would make it easy to
+// give one of them a different configuration by accident.
 
 #ifndef QVO_QB_SUPPORT_H
 #define QVO_QB_SUPPORT_H
@@ -32,8 +32,8 @@ inline std::chrono::microseconds park_interval() {
 // The idle-spin floor -- how long a parked-mode core keeps polling after its last event before
 // it blocks -- when `wait=0`, in microseconds, or nothing when the environment says nothing.
 //
-// This knob exists in qb only from the `perf/core-hot-path` work (`CoreInitializer::setIdleSpin`,
-// default 50 us); v3.1.0 parks on the first idle pass and has no such setting. It is exposed here
+// qb 3.2.0 introduced `CoreInitializer::setIdleSpin` with a default of 50 us.
+// v3.1.0 parks on the first idle pass and has no such setting. It is exposed here
 // for ONE measurement docs/TUNING.md section 8 needs: with the floor at its default, a qb
 // ping-pong in park mode never actually blocks (a reply lands within a microsecond, the floor is
 // fifty), so its "park" cell is a polling figure and not the cost of an OS park + wake. Setting
@@ -47,9 +47,9 @@ inline std::optional<std::chrono::microseconds> idle_spin_override() {
     return std::nullopt;
 }
 
-// True when the qb this binary is built against has the idle-spin knob at all. Detected from the
-// API rather than from a version macro: the knob is on an unreleased branch, and a version number
-// would either lie about the branch or lie about the next release.
+// Check for the API directly so the same adapter works with tagged releases,
+// older benchmark snapshots and builds carrying a backport. The last tag
+// alone cannot identify which changes a snapshot includes.
 template <typename Core>
 concept HasIdleSpin = requires(Core &c, std::chrono::microseconds us) { c.setIdleSpin(us); };
 
@@ -65,8 +65,8 @@ void apply_idle_spin(Core &core, std::chrono::microseconds floor) {
         (void)core;
         (void)floor;
         qvo::not_applicable("QVO_QB_IDLE_SPIN_US is set, but this qb (" QVO_FRAMEWORK_VERSION
-                            ") has no CoreInitializer::setIdleSpin -- the idle-spin floor exists "
-                            "only on the perf/core-hot-path work; v3.1.0 parks on the first idle "
+                            ") has no CoreInitializer::setIdleSpin. The idle-spin floor was "
+                            "introduced in qb 3.2.0. Version 3.1.0 parks on the first idle "
                             "pass unconditionally");
     }
 }
